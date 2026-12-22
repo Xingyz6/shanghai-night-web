@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101723">
+<title>沪上夜驰 · Shanghai Night</title>
+<style>
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#101723;color:#f5e9d5;font-family:system-ui,-apple-system,sans-serif}
+#stage,#game{position:absolute;inset:0;width:100%;height:100%}#game{display:block;outline:none;touch-action:none}
+#veil{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 65% 35%,#28384b 0%,#101723 65%);z-index:2}
+#card{width:min(460px,84vw)}.eyebrow{color:#79e2d1;font-size:12px;letter-spacing:.24em}.accent{width:42px;height:3px;background:#ff653b;margin:18px 0}
+h1{font-size:clamp(42px,8vw,76px);letter-spacing:.05em;line-height:1.08;margin:0 0 8px}p{color:#c2ccd8;font-size:14px;line-height:1.6}
+#track{height:3px;background:#384456;margin-top:30px;overflow:hidden}#bar{width:0;height:100%;background:#79e2d1;transition:width .18s}
+#status{font-size:13px;color:#c2ccd8;margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+#full{position:absolute;right:10px;bottom:10px;z-index:1;border:1px solid #62738666;border-radius:4px;background:#10172399;color:#fff;padding:5px 10px;cursor:pointer;font-size:12px}
+#rotate{display:none;position:absolute;inset:0;z-index:3;background:#101723;place-items:center;text-align:center;padding:28px}
+@media (pointer:coarse) and (orientation:portrait){#rotate{display:grid}#full{display:none}}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="game" tabindex="0" aria-label="沪上夜驰游戏"></canvas></div>
+<button id="full" type="button">全屏</button>
+<div id="veil"><div id="card">
+<div class="eyebrow">HUANGPU / SHANGHAI</div><div class="accent"></div>
+<h1>沪上夜驰</h1><p>SHANGHAI NIGHT · WEB</p>
+<div id="track"><div id="bar"></div></div>
+<div id="status" role="status">正在加载城市资源…</div>
+<p>首次加载需要下载完整城市数据。电脑使用 WASD 驾驶，空格漂移，Shift 加速。</p>
+</div></div>
+<div id="rotate"><div><h2>请将手机横向放置</h2><p>横屏后即可使用触控驾驶。</p></div></div>
+<script>
+const files={"loader": "Build/ShanghaiNight-Web.loader.js", "data": "Build/ShanghaiNight-Web.data.unityweb", "framework": "Build/ShanghaiNight-Web.framework.js.unityweb", "code": "Build/ShanghaiNight-Web.wasm.unityweb"};
+const canvas=document.getElementById('game'), veil=document.getElementById('veil');
+const status=document.getElementById('status'),bar=document.getElementById('bar');
+document.getElementById('full').onclick=async()=>{
+  try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();canvas.focus();}
+  catch(e){console.warn(e);}
+};
+canvas.addEventListener('pointerdown',()=>canvas.focus());
+const script=document.createElement('script');script.src=files.loader;
+script.onerror=()=>{status.textContent='加载器无法下载，请通过 HTTP 服务打开此页面。';};
+script.onload=()=>{
+  createUnityInstance(canvas,{
+    dataUrl:files.data,frameworkUrl:files.framework,codeUrl:files.code,
+    streamingAssetsUrl:'StreamingAssets',companyName:'Bund Workshop',
+    productName:'Shanghai Night',productVersion:'1.0',
+    devicePixelRatio:Math.min(window.devicePixelRatio||1,1.5)
+  },p=>{bar.style.width=Math.round(p*100)+'%';status.textContent='正在加载城市资源… '+Math.round(p*100)+'%';})
+  .then(instance=>{window.unityInstance=instance;veil.style.display='none';canvas.focus();})
+  .catch(e=>{status.textContent='启动失败：'+String(e);console.error(e);});
+};
+document.body.appendChild(script);
+</script>
+</body>
+</html>
