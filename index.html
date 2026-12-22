@@ -20,6 +20,7 @@ h1{font-size:clamp(42px,8vw,76px);letter-spacing:.05em;line-height:1.08;margin:0
 </style>
 </head>
 <body>
+<div id="safeprobe" aria-hidden="true" style="position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)"></div>
 <div id="stage"><canvas id="game" tabindex="0" aria-label="沪上夜驰游戏"></canvas></div>
 <button id="full" type="button">全屏</button>
 <div id="veil"><div id="card">
@@ -27,13 +28,17 @@ h1{font-size:clamp(42px,8vw,76px);letter-spacing:.05em;line-height:1.08;margin:0
 <h1>沪上夜驰</h1><p>SHANGHAI NIGHT · WEB</p>
 <div id="track"><div id="bar"></div></div>
 <div id="status" role="status">正在加载城市资源…</div>
-<p>首次加载需要下载完整城市数据。电脑使用 WASD 驾驶，空格漂移，Shift 加速。</p>
+<p id="hint">首次加载需要下载完整城市数据。电脑使用 WASD 驾驶，空格漂移，Shift 加速。</p>
 </div></div>
 <div id="rotate"><div><h2>请将手机横向放置</h2><p>横屏后即可使用触控驾驶。</p></div></div>
 <script>
 const files={"loader": "Build/ShanghaiNight-Web.loader.js", "data": "Build/ShanghaiNight-Web.data.unityweb", "framework": "Build/ShanghaiNight-Web.framework.js.unityweb", "code": "Build/ShanghaiNight-Web.wasm.unityweb"};
 const canvas=document.getElementById('game'), veil=document.getElementById('veil');
 const status=document.getElementById('status'),bar=document.getElementById('bar');
+const hint=document.getElementById('hint');
+if(window.matchMedia && window.matchMedia('(pointer:coarse)').matches && hint){
+  hint.textContent='首次加载需要下载完整城市数据。手机横屏后：方向盘转向，按住油门上滑加速，刹车与漂移在右侧。';
+}
 document.getElementById('full').onclick=async()=>{
   try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();canvas.focus();}
   catch(e){console.warn(e);}
